@@ -1,76 +1,123 @@
 # Monsoon-Leaf-Blight-Risk-Index
 
-Parametric cover for leaf blight risk driven by monsoon rainfall intensity, canopy wetness, and nighttime temperatures.
+## Overview
 
-This repository contains two Clarity smart contracts intended for deployment on the Stacks blockchain using Clarinet:
+The Monsoon-Leaf-Blight-Risk-Index is a parametric insurance platform built on the Stacks blockchain using Clarity smart contracts. This system provides automated coverage for agricultural leaf blight risk driven by monsoon rainfall intensity, canopy wetness, and nighttime temperatures.
 
-- canopy-wetness-oracle: A simple oracle-style contract that stores and computes a daily Canopy Wetness Index (CWI) from humidity, rainfall, and wind inputs. It supports per-day submissions by an authorized operator, aggregated statistics, and integrity checks. No cross-contract calls.
-- severity-payouts: A parametric payouts contract that mints deterministic payouts when provided an external risk score (e.g., the CWI or a derived infection pressure score). Policies are account-bound with tiered payout thresholds. No cross-contract calls.
+## Description
 
-Notes and constraints:
-- No cross-contract calls or trait usage as requested.
-- Clean, self-contained logic in each contract.
-- Clarity syntax validated with clarinet check.
+Parametric cover for leaf blight risk driven by monsoon rainfall intensity, canopy wetness, and nighttime temperatures. The system monitors environmental conditions that contribute to fungal pathogen proliferation and triggers automated payouts when infection pressure exceeds predefined thresholds.
 
-## Project layout
+## System Architecture
 
-- Clarinet.toml: Clarinet configuration.
-- contracts/: Clarity source files (added on the development branch).
-- tests/: Vitest-based test harness (optional; scaffolded by Clarinet).
-- settings/: Clarinet network settings.
-- package.json: JS test tooling from Clarinet scaffold.
+The platform consists of three interconnected smart contracts:
 
-## Contract summaries
+### 1. Canopy Wetness Oracle
+Calculates leaf wetness duration based on multiple environmental factors:
+- Humidity levels
+- Rainfall intensity and duration
+- Wind speed and patterns
 
-### canopy-wetness-oracle
+This oracle serves as the foundational data source for assessing moisture conditions conducive to pathogen growth.
 
-Purpose: Store daily observations and compute a Canopy Wetness Index (CWI) that approximates leaf wetness duration risk conditions using only integer arithmetic.
+### 2. Blight Phenology Overlay
+Tracks and correlates pathogen life-cycle stages with crop growth stages:
+- Maps infection windows to vulnerable crop phases
+- Monitors pathogen development stages
+- Aligns environmental risks with crop susceptibility periods
 
-Key features:
-- Roles: contract owner and operator. Owner can set the operator. Operator can submit daily observations.
-- Inputs per day (uint): humidity (0–10000 = 0.00–100.00%), rainfall (mm x100), wind-speed (m/s x100), night-min-temp (C x100).
-- Derived index (uint): A weighted sum producing a score in basis points (bp). Includes simple caps and guards for sane ranges.
-- Queries: get-by-day, get-latest, rolling-average, percentile-like rank approximation via histogram buckets.
-- Events: print logs for submissions and operator changes.
+### 3. Severity Payouts
+Manages the insurance mechanism with tiered payout structure:
+- Defines infection pressure thresholds
+- Calculates risk severity levels
+- Executes automated payouts when conditions exceed thresholds
+- Ensures fair and transparent claim settlements
 
-### severity-payouts
+## Features
 
-Purpose: Manage parametric insurance-style payouts based on a provided severity score. Users acquire one policy each, then may claim once when they present a score that meets tier thresholds.
+- **Automated Risk Assessment**: Real-time monitoring of environmental conditions
+- **Transparent Parametric Triggers**: Clear, verifiable conditions for payouts
+- **Tiered Payout System**: Proportional compensation based on risk severity
+- **Blockchain-Based Security**: Immutable record-keeping and tamper-proof execution
+- **No Claim Filing Required**: Automatic payout execution when conditions are met
 
-Key features:
-- Policy lifecycle: buy-policy -> file-claim -> settle.
-- Thresholds: Three payout tiers with configurable amounts and minimum-score thresholds.
-- Safeguards: One policy per principal, one claim per policy, replay protection via claim nonce.
-- Admin controls: owner can set thresholds and amounts, pause claims, and withdraw accumulated reserves.
+## Technical Stack
 
-## Development workflow
+- **Blockchain**: Stacks
+- **Smart Contract Language**: Clarity
+- **Development Framework**: Clarinet
 
-1. Main branch
-   - Contains only Clarinet project initialization and this README.
-2. Development branch
-   - Adds the two contracts and PR docs.
-3. Checks
-   - Run clarinet check to validate Clarity syntax.
+## Use Cases
 
-## Basic usage (conceptual)
+- **Smallholder Farmers**: Protection against crop losses from leaf blight
+- **Agricultural Cooperatives**: Group insurance coverage for members
+- **Agribusinesses**: Risk management for large-scale operations
+- **Microinsurance Providers**: Automated, low-cost insurance products
 
-- canopy-wetness-oracle
-  - The operator submits daily observations. Consumers can query the latest score or historical values.
-- severity-payouts
-  - A user buys a policy (locks funds or registers intent). Later, the user submits a severity score (e.g., infection pressure) and receives a tiered payout if eligible.
+## Getting Started
 
-## Security and assumptions
+### Prerequisites
 
-- The oracle uses integer math and simple formulae; it is not a scientific model. All values are sanitized and bounded.
-- No external calls; consumers should integrate off-chain or via separate contracts if needed (out of scope here).
-- Owner/operator authority is transparent and intentionally simple.
+- Clarinet CLI installed
+- Node.js and npm
+- Git
 
-## Commands
+### Installation
 
-- Initialize (already done): clarinet new Monsoon-Leaf-Blight-Risk-Index
-- Add a new contract on development branch: clarinet contract new canopy-wetness-oracle
-- Lint/type-check: clarinet check
+```bash
+git clone <repository-url>
+cd Monsoon-Leaf-Blight-Risk-Index
+npm install
+```
+
+### Running Tests
+
+```bash
+clarinet test
+```
+
+### Contract Deployment
+
+```bash
+clarinet check
+clarinet deploy
+```
+
+## Contract Structure
+
+```
+contracts/
+├── canopy-wetness-oracle.clar
+├── blight-phenology-overlay.clar
+└── severity-payouts.clar
+```
+
+## Development Workflow
+
+1. Main branch contains initialization files and documentation
+2. Development branch contains all contract implementations
+3. All contracts pass `clarinet check` validation
+4. Comprehensive testing before deployment
+
+## Security Considerations
+
+- All contracts are independently auditable
+- No cross-contract dependencies to minimize attack surface
+- Parametric triggers based on objective, verifiable data
+- Immutable payout logic ensures fairness
+
+## Contributing
+
+Contributions are welcome! Please follow the standard fork-and-pull request workflow.
 
 ## License
 
-MIT (or your preferred license).
+MIT License
+
+## Contact
+
+For questions or support, please open an issue in the repository.
+
+## Acknowledgments
+
+Built for agricultural communities vulnerable to monsoon-driven leaf blight diseases.
