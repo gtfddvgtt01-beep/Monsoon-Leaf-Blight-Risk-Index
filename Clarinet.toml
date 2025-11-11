@@ -5,6 +5,11 @@ authors = []
 telemetry = true
 cache_dir = '.\.cache'
 requirements = []
+[contracts.blight-phenology-overlay]
+path = 'contracts/blight-phenology-overlay.clar'
+clarity_version = 3
+epoch = 'latest'
+
 [contracts.canopy-wetness-oracle]
 path = 'contracts/canopy-wetness-oracle.clar'
 clarity_version = 3
@@ -13,7 +18,7 @@ epoch = '3.2'
 [contracts.severity-payouts]
 path = 'contracts/severity-payouts.clar'
 clarity_version = 3
-epoch = 'latest'
+epoch = '3.2'
 [repl.analysis]
 passes = ['check_checker']
 
